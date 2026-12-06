@@ -1,0 +1,6 @@
+{
+  "name": "MediMind",
+  "description": "MediMind — The world's most professional AI medical tutor for Medicine, Pharmacy, Medical Labs, Nutrition, and Physiotherapy students worldwide.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

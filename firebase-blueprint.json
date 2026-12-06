@@ -1,0 +1,448 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile, study configuration, preferences, and synced favorite medical references.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "specialtyId": {
+          "type": "string",
+          "enum": ["medicine", "pharmacy", "labs", "nutrition", "physiotherapy"],
+          "maxLength": 32
+        },
+        "levelId": {
+          "type": "string",
+          "enum": ["beginner", "year1", "year2", "year3", "year4plus", "expert"],
+          "maxLength": 32
+        },
+        "languageMode": {
+          "type": "string",
+          "enum": ["ar", "en", "mixed"],
+          "maxLength": 16
+        },
+        "arabicRegister": {
+          "type": "string",
+          "enum": ["dialect", "fusha"],
+          "maxLength": 16
+        },
+        "sourceMode": {
+          "type": "string",
+          "enum": ["medical_base", "file_only"],
+          "maxLength": 24
+        },
+        "isDark": {
+          "type": "boolean"
+        },
+        "smartNotifications": {
+          "type": "boolean"
+        },
+        "dataPrivacy": {
+          "type": "boolean"
+        },
+        "smartSuggestions": {
+          "type": "boolean"
+        },
+        "voiceTutorPrefs": {
+          "type": "object",
+          "properties": {
+            "configured": { "type": "boolean" },
+            "languageMode": { "type": "string", "enum": ["en", "mixed", "ar"], "maxLength": 16 },
+            "register": { "type": "string", "enum": ["dialect", "fusha"], "maxLength": 16 },
+            "detectedDialect": { "type": "string", "maxLength": 80 }
+          }
+        },
+        "favoriteReferences": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "specialtyId",
+        "levelId",
+        "languageMode",
+        "arabicRegister",
+        "sourceMode",
+        "isDark",
+        "smartNotifications",
+        "dataPrivacy",
+        "smartSuggestions",
+        "voiceTutorPrefs",
+        "favoriteReferences",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSessionDoc": {
+      "title": "ChatSessionDoc",
+      "description": "Synced student chat conversation with specialty, level, language, file reference metadata, and messages.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "specialtyId": {
+          "type": "string",
+          "enum": ["medicine", "pharmacy", "labs", "nutrition", "physiotherapy"],
+          "maxLength": 32
+        },
+        "levelId": {
+          "type": "string",
+          "enum": ["beginner", "year1", "year2", "year3", "year4plus", "expert"],
+          "maxLength": 32
+        },
+        "languageMode": {
+          "type": "string",
+          "enum": ["ar", "en", "mixed"],
+          "maxLength": 16
+        },
+        "arabicRegister": {
+          "type": "string",
+          "enum": ["dialect", "fusha"],
+          "maxLength": 16
+        },
+        "sourceMode": {
+          "type": "string",
+          "enum": ["medical_base", "file_only"],
+          "maxLength": 24
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "filePdfId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "fileTotalPages": {
+          "type": "number"
+        },
+        "messages": {
+          "type": "array"
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "updatedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "specialtyId",
+        "levelId",
+        "languageMode",
+        "arabicRegister",
+        "sourceMode",
+        "messages",
+        "createdAtMs",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPdfDoc": {
+      "title": "UserPdfDoc",
+      "description": "Extracted PDF lecture text and metadata synced privately to the student's account across devices.",
+      "type": "object",
+      "properties": {
+        "pdfId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "size": {
+          "type": "number"
+        },
+        "totalPages": {
+          "type": "number"
+        },
+        "mode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "extractedText": {
+          "type": "string",
+          "maxLength": 650000
+        },
+        "fileUri": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pdfId",
+        "ownerUid",
+        "name",
+        "size",
+        "totalPages",
+        "mode",
+        "extractedText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LectureDoc": {
+      "title": "LectureDoc",
+      "description": "Recorded or uploaded lecture transcript, summary, focus points, flashcards, mind map, revision plan, and Q&A.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "doctorName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["mic", "upload"],
+          "maxLength": 16
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "languageDetected": {
+          "type": "string",
+          "enum": ["ar", "en", "mixed"],
+          "maxLength": 16
+        },
+        "segments": {
+          "type": "array"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "professorExplanation": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "focusPoints": {
+          "type": "array"
+        },
+        "quizMcqs": {
+          "type": "array"
+        },
+        "quizWritten": {
+          "type": "array"
+        },
+        "flashCards": {
+          "type": "array"
+        },
+        "mindMap": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "revisionPlan": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "qaMessages": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "createdAtMs",
+        "durationSec",
+        "sourceType",
+        "segments",
+        "qaMessages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamResultDoc": {
+      "title": "ExamResultDoc",
+      "description": "Completed MCQ, Written, OSCE, or Viva assessment result used for the student Score Predictor.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examType": {
+          "type": "string",
+          "enum": ["mcq", "written", "osce", "viva", "lecture"],
+          "maxLength": 24
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "specialtyId": {
+          "type": "string",
+          "enum": ["medicine", "pharmacy", "labs", "nutrition", "physiotherapy"],
+          "maxLength": 32
+        },
+        "scorePercent": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "examType",
+        "topic",
+        "specialtyId",
+        "scorePercent",
+        "totalQuestions",
+        "correctCount",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and synced study configuration owned exclusively by userId."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSessionDoc" },
+      "description": "Student saved chat sessions owned by userId."
+    },
+    "/users/{userId}/pdfs/{pdfId}": {
+      "schema": { "$ref": "#/entities/UserPdfDoc" },
+      "description": "Student uploaded PDF extracted text and metadata owned by userId."
+    },
+    "/users/{userId}/lectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/LectureDoc" },
+      "description": "Student recorded lectures, transcripts, summaries, flashcards, and exam items owned by userId."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamResultDoc" },
+      "description": "Student exam, OSCE, and Viva scores for Score Predictor analytics."
+    }
+  }
+}

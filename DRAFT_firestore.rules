@@ -1,0 +1,333 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSpecialty(val) {
+      return val is string && val.size() <= 32 && val in ['medicine', 'pharmacy', 'labs', 'nutrition', 'physiotherapy'];
+    }
+
+    function isValidLevel(val) {
+      return val is string && val.size() <= 32 && val in ['beginner', 'year1', 'year2', 'year3', 'year4plus', 'expert'];
+    }
+
+    function isValidLanguage(val) {
+      return val is string && val.size() <= 16 && val in ['ar', 'en', 'mixed'];
+    }
+
+    function isValidRegister(val) {
+      return val is string && val.size() <= 16 && val in ['dialect', 'fusha'];
+    }
+
+    function isValidSourceMode(val) {
+      return val is string && val.size() <= 24 && val in ['medical_base', 'file_only'];
+    }
+
+    function isValidVoicePrefs(vp) {
+      return vp is map
+        && vp.keys().hasAll(['configured', 'languageMode', 'register', 'detectedDialect'])
+        && vp.keys().hasOnly(['configured', 'languageMode', 'register', 'detectedDialect'])
+        && vp.configured is bool
+        && isValidLanguage(vp.languageMode)
+        && isValidRegister(vp.register)
+        && vp.detectedDialect is string && vp.detectedDialect.size() <= 80;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 120));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'specialtyId', 'levelId',
+          'languageMode', 'arabicRegister', 'sourceMode', 'isDark',
+          'smartNotifications', 'dataPrivacy', 'smartSuggestions',
+          'voiceTutorPrefs', 'favoriteReferences', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'specialtyId', 'levelId',
+          'languageMode', 'arabicRegister', 'sourceMode', 'isDark',
+          'smartNotifications', 'dataPrivacy', 'smartSuggestions',
+          'voiceTutorPrefs', 'favoriteReferences', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && isValidSpecialty(data.specialtyId)
+        && isValidLevel(data.levelId)
+        && isValidLanguage(data.languageMode)
+        && isValidRegister(data.arabicRegister)
+        && isValidSourceMode(data.sourceMode)
+        && data.isDark is bool
+        && data.smartNotifications is bool
+        && data.dataPrivacy is bool
+        && data.smartSuggestions is bool
+        && isValidVoicePrefs(data.voiceTutorPrefs)
+        && isValidStringList(data.favoriteReferences, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data, chatId, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'title', 'specialtyId', 'levelId',
+          'languageMode', 'arabicRegister', 'sourceMode', 'messages',
+          'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'title', 'specialtyId', 'levelId',
+          'languageMode', 'arabicRegister', 'sourceMode', 'fileName',
+          'fileSize', 'filePdfId', 'fileTotalPages', 'messages',
+          'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == chatId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidSpecialty(data.specialtyId)
+        && isValidLevel(data.levelId)
+        && isValidLanguage(data.languageMode)
+        && isValidRegister(data.arabicRegister)
+        && isValidSourceMode(data.sourceMode)
+        && (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 240))
+        && (!('fileSize' in data) || (data.fileSize is number && data.fileSize >= 0))
+        && (!('filePdfId' in data) || (data.filePdfId is string && data.filePdfId.size() <= 128))
+        && (!('fileTotalPages' in data) || (data.fileTotalPages is number && data.fileTotalPages >= 0))
+        && data.messages is list && data.messages.size() <= 300
+        && (data.messages.size() == 0 || data.messages[0] is map)
+        && data.createdAtMs is number && data.createdAtMs > 0
+        && data.updatedAtMs is number && data.updatedAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPdf(data, pdfId, userId) {
+      return data.keys().hasAll([
+          'pdfId', 'ownerUid', 'name', 'size', 'totalPages',
+          'mode', 'extractedText', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pdfId', 'ownerUid', 'name', 'size', 'totalPages',
+          'mode', 'extractedText', 'fileUri', 'createdAt', 'updatedAt'
+        ])
+        && data.pdfId is string && data.pdfId == pdfId && isValidId(data.pdfId)
+        && data.ownerUid is string && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 240
+        && data.size is number && data.size >= 0
+        && data.totalPages is number && data.totalPages >= 0
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 24
+        && data.extractedText is string && data.extractedText.size() <= 650000
+        && (!('fileUri' in data) || (data.fileUri is string && data.fileUri.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLectureDoc(data, lectureId, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'title', 'createdAtMs', 'durationSec',
+          'sourceType', 'segments', 'qaMessages', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'title', 'doctorName', 'createdAtMs', 'durationSec',
+          'sourceType', 'audioUrl', 'languageDetected', 'segments', 'summary',
+          'professorExplanation', 'focusPoints', 'quizMcqs', 'quizWritten',
+          'flashCards', 'mindMap', 'revisionPlan', 'qaMessages', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == lectureId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && (!('doctorName' in data) || (data.doctorName is string && data.doctorName.size() <= 160))
+        && data.createdAtMs is number && data.createdAtMs > 0
+        && data.durationSec is number && data.durationSec >= 0
+        && data.sourceType is string && data.sourceType in ['mic', 'upload']
+        && (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 512))
+        && (!('languageDetected' in data) || isValidLanguage(data.languageDetected))
+        && data.segments is list && data.segments.size() <= 600
+        && (data.segments.size() == 0 || data.segments[0] is map)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 120000))
+        && (!('professorExplanation' in data) || (data.professorExplanation is string && data.professorExplanation.size() <= 120000))
+        && (!('focusPoints' in data) || (data.focusPoints is list && data.focusPoints.size() <= 100))
+        && (!('quizMcqs' in data) || (data.quizMcqs is list && data.quizMcqs.size() <= 50))
+        && (!('quizWritten' in data) || (data.quizWritten is list && data.quizWritten.size() <= 30))
+        && (!('flashCards' in data) || (data.flashCards is list && data.flashCards.size() <= 100))
+        && (!('mindMap' in data) || (data.mindMap is string && data.mindMap.size() <= 60000))
+        && (!('revisionPlan' in data) || (data.revisionPlan is string && data.revisionPlan.size() <= 60000))
+        && data.qaMessages is list && data.qaMessages.size() <= 200
+        && (data.qaMessages.size() == 0 || data.qaMessages[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExamResult(data, examId, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'examType', 'topic', 'specialtyId',
+          'scorePercent', 'totalQuestions', 'correctCount',
+          'createdAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'examType', 'topic', 'specialtyId',
+          'scorePercent', 'totalQuestions', 'correctCount',
+          'createdAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == examId && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.examType is string && data.examType in ['mcq', 'written', 'osce', 'viva', 'lecture']
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && isValidSpecialty(data.specialtyId)
+        && data.scorePercent is number && data.scorePercent >= 0 && data.scorePercent <= 100
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 200
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 200
+        && data.createdAtMs is number && data.createdAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'specialtyId', 'levelId',
+          'languageMode', 'arabicRegister', 'sourceMode', 'isDark',
+          'smartNotifications', 'dataPrivacy', 'smartSuggestions',
+          'voiceTutorPrefs', 'favoriteReferences', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /chats/{chatId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(chatId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(chatId)
+          && isValidChatSession(incoming(), chatId, userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(chatId)
+          && isValidChatSession(incoming(), chatId, userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdAtMs == existing().createdAtMs
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'specialtyId', 'levelId', 'languageMode',
+            'arabicRegister', 'sourceMode', 'fileName', 'fileSize',
+            'filePdfId', 'fileTotalPages', 'messages', 'updatedAtMs', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(chatId);
+      }
+
+      match /pdfs/{pdfId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(pdfId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(pdfId)
+          && isValidUserPdf(incoming(), pdfId, userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(pdfId)
+          && isValidUserPdf(incoming(), pdfId, userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'size', 'totalPages', 'mode', 'extractedText', 'fileUri', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(pdfId);
+      }
+
+      match /lectures/{lectureId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(lectureId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(lectureId)
+          && isValidLectureDoc(incoming(), lectureId, userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(lectureId)
+          && isValidLectureDoc(incoming(), lectureId, userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdAtMs == existing().createdAtMs
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'doctorName', 'durationSec', 'sourceType', 'audioUrl',
+            'languageDetected', 'segments', 'summary', 'professorExplanation',
+            'focusPoints', 'quizMcqs', 'quizWritten', 'flashCards', 'mindMap',
+            'revisionPlan', 'qaMessages', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(lectureId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(examId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(examId)
+          && isValidExamResult(incoming(), examId, userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(examId)
+          && isValidExamResult(incoming(), examId, userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdAtMs == existing().createdAtMs
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'scorePercent', 'totalQuestions', 'correctCount', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(examId);
+      }
+    }
+  }
+}
