@@ -240,11 +240,13 @@ export function registerLectureRoutes(app: Express, deps: ServerDeps): void {
   const audioDir = path.join(lecturesDir, 'audio');
   const chunksDir = path.join(lecturesDir, 'chunks');
 
-  for (const dir of [lecturesDir, uploadsDir, audioDir, chunksDir]) {
+try {
+  for (const dir of [lectureDir, uploadsDir, audioDir, chunksDir]) {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
   }
+} catch {}
 
   // 1. Chunked Binary Upload (supports huge 3-hour MP3/WAV/M4A/MP4/OGG/AAC files through Cloud Run limits)
   app.post(
@@ -484,9 +486,11 @@ export function registerLectureRoutes(app: Express, deps: ServerDeps): void {
         }
       }
 
-      if (!fs.existsSync(lectureChunkDir)) {
-        fs.mkdirSync(lectureChunkDir, { recursive: true });
-      }
+     try {
+  if (!fs.existsSync(lectureChunkDir)) {
+    fs.mkdirSync(lectureChunkDir, { recursive: true });
+  }
+} catch {}
 
       // Split into 15-minute (900s ~ 5.4MB) chunks with stream copy for fast, timeout-free Gemini processing up to 3 hours
       const CHUNK_SECONDS = 900;
