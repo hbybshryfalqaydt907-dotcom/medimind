@@ -24,7 +24,7 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const DEVELOPER_PIN = process.env.DEVELOPER_PIN || '1234';
-const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'medimind-data') : path.join(__dirname, 'data');
+const CONFIG_DIR = process.env.VERCEL ? path.join('/tmp', 'medimind-data') : path.join(__dirname, 'data');
 const CONFIG_PATH = path.join(CONFIG_DIR, 'medimind-config.json');
 
 interface CachedPdfEntry {
