@@ -94,4 +94,4 @@ export interface ExamResultItem {
   createdAtMs: number;
 }
 
-export type BottomNavId = 'home' | 'chats' | 'ai' | 'voice' | 'reports' | 'settings';
+export type BottomNavId = 'home' | 'chats' | 'ai' | 'voice' | 'reports' | 'settings'| 'projects';
