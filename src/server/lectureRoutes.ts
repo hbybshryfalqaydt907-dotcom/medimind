@@ -241,7 +241,7 @@ export function registerLectureRoutes(app: Express, deps: ServerDeps): void {
   const chunksDir = path.join(lecturesDir, 'chunks');
 
 try {
-  for (const dir of [lectureDir, uploadsDir, audioDir, chunksDir]) {
+ for (const dir of [lecturesDir, uploadsDir, audioDir, chunksDir]) {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
