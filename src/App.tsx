@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ProjectAssistant from './components/ProjectAssistant';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { Loader2, Sparkles } from 'lucide-react';
 import { auth } from './firebase';
