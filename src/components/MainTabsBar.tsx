@@ -52,6 +52,11 @@ export function MainTabsBar({
       label: isArabic ? 'أسئلة' : 'Questions',
       icon: HelpCircle,
     },
+    {
+    id: 'projects',
+    label: isArabic ? 'مساعد الابحاث و المشاريع' : 'Projects',
+    icon: HelpCircle,
+  },
   ];
 
   return (
