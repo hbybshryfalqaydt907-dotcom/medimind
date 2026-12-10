@@ -4,10 +4,10 @@ const inputStyle = {
   width: '100%',
   padding: 12,
   marginBottom: 12,
-  background: '#FFFFFF',
-  color: '#000000',
-  border: '2px solid #D32F2F',
-  borderRadius: 10,
+  background: '#1A2B25',
+  color: '#FFFFFF',
+  border: '1px solid #00D4A6',
+  borderRadius: 12,
   fontSize: 16,
   outline: 'none',
   boxSizing: 'border-box' as const,
@@ -17,7 +17,7 @@ const labelStyle = {
   display: 'block' as const,
   fontWeight: 'bold' as const,
   marginBottom: 6,
-  color: '#000000',
+  color: '#FFFFFF',
   fontSize: 16,
 };
 
@@ -29,14 +29,14 @@ export default function ProjectAssistant() {
   const [fontSize, setFontSize] = useState('12');
   const [spacing, setSpacing] = useState('1.5');
   const [refsCount, setRefsCount] = useState('10-20');
-  const [citationStyle, setCitationStyle] = useState('【entity-Harvard¦canonical_name=Harvard】');
+  const [citationStyle, setCitationStyle] = useState('Harvard');
   const [deadlineTitle, setDeadlineTitle] = useState('');
   const [deadlineSubmit, setDeadlineSubmit] = useState('');
   const [deadlinePresent, setDeadlinePresent] = useState('');
   const [showChecklist, setShowChecklist] = useState(false);
 
   const checklist = [
-    `العنوان: ${topic || '___'} - هل سلمته قبل الأسبوع 5؟`,
+    `العنوان: ${topic || '___'} - هل سلمته؟`,
     `عدد الصفحات: ${pages} صفحة كحد أقصى`,
     `الخط: ${fontType} - حجم ${fontSize} - تباعد ${spacing}`,
     `المراجع: ${refsCount} مرجع - بطريقة ${citationStyle} - حديثة، مش أقدم من 5 سنين`,
@@ -47,9 +47,9 @@ export default function ProjectAssistant() {
   ];
 
   return (
-    <div style={{ direction: 'rtl', padding: 16, paddingBottom: 140, maxWidth: 700, margin: 'auto', background: '#FFFFFF', color: '#000000', minHeight: '100%', overflowY: 'auto' }}>
-      <h2 style={{ color: '#000000' }}>🎓 مساعد الابحاث و المشاريع</h2>
-      <p style={{ color: '#333333' }}>دخل شروط الدكتور، والتطبيق بيعملك Checklist و Outline، وبيخف الضغط والعجقة.</p>
+    <div style={{ direction: 'rtl', padding: 16, paddingBottom: 100, maxWidth: 700, margin: 'auto', background: '#0F1F1A', color: '#FFFFFF' }}>
+      <h2 style={{ color: '#FFFFFF' }}>🎓 مساعد الابحاث و المشاريع</h2>
+      <p style={{ color: '#B0B0B0' }}>دخل شروط الدكتور، والتطبيق بيعملك Checklist و Outline، وبيخف الضغط والعجقة.</p>
 
       <label style={labelStyle}>التخصص:</label>
       <select value={specialty} onChange={e => setSpecialty(e.target.value)} style={inputStyle}>
@@ -80,21 +80,21 @@ export default function ProjectAssistant() {
       </select>
 
       <label style={labelStyle}>موعد تسليم العنوان:</label>
-      <input value={deadlineTitle} onChange={e => setDeadlineTitle(e.target.value)} placeholder="قبل الأسبوع 5" style={inputStyle} />
+      <input type="date" value={deadlineTitle} onChange={e => setDeadlineTitle(e.target.value)} style={inputStyle} />
       <label style={labelStyle}>موعد تسليم البحث:</label>
-      <input value={deadlineSubmit} onChange={e => setDeadlineSubmit(e.target.value)} placeholder="قبل الأسبوع 11" style={inputStyle} />
+      <input type="date" value={deadlineSubmit} onChange={e => setDeadlineSubmit(e.target.value)} style={inputStyle} />
       <label style={labelStyle}>موعد العرض:</label>
-      <input value={deadlinePresent} onChange={e => setDeadlinePresent(e.target.value)} placeholder="الأسبوع 14" style={inputStyle} />
+      <input type="date" value={deadlinePresent} onChange={e => setDeadlinePresent(e.target.value)} style={inputStyle} />
 
-      <button onClick={() => setShowChecklist(true)} style={{ width: '100%', padding: 14, background: '#D32F2F', color: 'white', border: 'none', borderRadius: 10, fontSize: 18, fontWeight: 'bold' }}>
+      <button onClick={() => setShowChecklist(true)} style={{ width: '100%', padding: 14, background: '#00D4A6', color: '#0F1F1A', border: 'none', borderRadius: 12, fontSize: 18, fontWeight: 'bold' }}>
         اعملي Checklist و Outline
       </button>
 
       {showChecklist && (
-        <div style={{ marginTop: 20, background: '#FFF3F3', padding: 16, borderRadius: 10, color: '#000000', border: '2px solid #D32F2F' }}>
+        <div style={{ marginTop: 20, background: '#1A2B25', padding: 16, borderRadius: 12, color: '#FFFFFF', border: '1px solid #00D4A6' }}>
           <h3>✅ Checklist - شروط الدكتور</h3>
           {checklist.map((c, i) => (
-            <div key={i} style={{ marginBottom: 10, background: '#FFFFFF', padding: 10, borderRadius: 8, border: '1px solid #DDD' }}>☐ {c}</div>
+            <div key={i} style={{ marginBottom: 10, background: '#0F1F1A', padding: 10, borderRadius: 8, border: '1px solid #2A3F38' }}>☐ {c}</div>
           ))}
           <h3 style={{ marginTop: 20 }}>📋 Outline - مخطط البحث</h3>
           <p>1. Cover / Title Page - صفحة لحالها</p>
