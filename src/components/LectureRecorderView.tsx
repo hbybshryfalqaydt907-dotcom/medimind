@@ -404,7 +404,8 @@ export function LectureRecorderView({
       const defaultTitle =
         recTitle.trim() ||
         `محاضرة ${new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`;
-      await processAudioSource(blob, `recording.${ext}`, defaultTitle, 'mic', capturedDuration);
+     const wavBlob = await convertToWav(blob);
+await processAudioSource(wavBlob, 'recording...', 'mic', capturedDuration);
       setRecTitle('');
       setRecDoctor('');
     };
