@@ -293,8 +293,8 @@ export function LectureRecorderView({
     const arrayBuffer = await blob.arrayBuffer();
     const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
     const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-    const numberOfChannels = audioBuffer.numberOfChannels;
-    const sampleRate = audioBuffer.sampleRate;
+   const numberOfChannels = 1;
+const sampleRate = 16000;
     const length = audioBuffer.length * numberOfChannels;
     const wavBuffer = new ArrayBuffer(44 + length * 2);
     const view = new DataView(wavBuffer);
