@@ -1507,6 +1507,8 @@ export default function App() {
               handleSendMessage(prompt);
             }}
           />
+      ) : mainTab === 'projects' ? (
+        <ProjectAssistant />
         ) : (
           <ChatWorkspace
             chat={activeChat}
