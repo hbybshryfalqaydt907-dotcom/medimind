@@ -1393,6 +1393,8 @@ export default function App() {
               setMainTab('recorder');
             }}
           />
+      ) : bottomNav === 'projects' ? (
+  <ProjectAssistant />
         ) : bottomNav === 'settings' ? (
           <SettingsView
             displayName={displayName}
