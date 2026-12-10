@@ -26,6 +26,7 @@ export function BottomNavBar({
   }> = [
     { id: 'home', label: isArabic ? 'الرئيسية' : 'Home', icon: Home },
     { id: 'chats', label: isArabic ? 'المحادثات' : 'Chats', icon: MessageSquare },
+    { id: 'projects', label: isArabic ? 'مساعد الابحاث و المشاريع' : 'Projects', icon: MessageSquare },
   ];
 
   const rightItems: Array<{
