@@ -1,6 +1,6 @@
 import type { GroundingLink } from './chat';
 
-export type MainTabId = 'chat' | 'file' | 'recorder' | 'library' | 'tools';
+export type MainTabId = 'chat' | 'file' | 'recorder' | 'library' | 'tools'| 'projects';
 
 export type LectureSpeaker = 'doctor' | 'student' | 'unknown';
 
