@@ -371,25 +371,30 @@ export function LectureRecorderView({
     }
   };
 
-  const stopAndProcessRecording = () => {
-    const recorder = mediaRecorderRef.current;
-    if (!recorder) return;
-
-    const capturedDuration = Math.max(1, recSeconds);
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-      timerIntervalRef.current = null;
-    }
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
+ const stopAndProcessRecording = () => {
+  const recorder = mediaRecorderRef.current;
+  if (!recorder) {
+    setRecError('لا يوجد تسجيل نشط للإيقاف');
+    return;
+  }
+  const capturedDuration = Math.max(1, pausedSeconds);
+  if (timerIntervalRef.current) {
+    clearInterval(timerIntervalRef.current);
+    timerIntervalRef.current = null;
+  }
+  if (mediaStreamRef.current) {
+    // لا توقف التراكات هون، وقفها جوا onstop
+  }
+  if (analyserRef.current) {
+    try { analyserRef.current.close(); } catch {}
     analyserRef.current = null;
-    audioCtxRef.current?.close().catch(() => {});
-    audioCtxRef.current = null;
+  }
+  setIsRecording(false);
+  setIsPaused(false);
 
-    recorder.onstop = async () => {
-      mediaStreamRef.current?.getTracks().forEach((t) => t.stop());
+  recorder.onstop = async () => {
+    try {
+      mediaStreamRef.current?.getTracks().forEach(t => t.stop());
       mediaStreamRef.current = null;
 
       const mimeType = recorder.mimeType || 'audio/webm';
@@ -397,29 +402,38 @@ export function LectureRecorderView({
       const blob = new Blob(recordedChunksRef.current, { type: mimeType });
       recordedChunksRef.current = [];
       setIsRecording(false);
-      setIsPausedRec(false);
+      setIsPaused(false);
 
       if (blob.size <= 0) {
-        setRecError('التسجيل قصير جداً أو فارغ. يرجى التسجيل لبضع ثوانٍ ثم الإيقاف.');
+        setRecError('التسجيل قصير جداً أو لم يتم تسجيل أي صوت، حاول مرة أخرى');
         return;
       }
-
-      const defaultTitle =
-        recTitle.trim() ||
-        `محاضرة ${new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`;
-   let wavBlob = blob;
-try {
-  wavBlob = await convertToWav(blob);
-} catch {
-  wavBlob = blob;
-}
-await processAudioSource(wavBlob, 'recording...', 'mic', capturedDuration);
+      const defaultTitle = `تسجيل ${new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`;
+      let wavBlob = blob;
+      try {
+        wavBlob = await convertToWav(blob);
+      } catch {
+        wavBlob = blob;
+      }
+      await processAudioSource(wavBlob, 'recording...', 'mic', capturedDuration);
       setRecTitle('');
       setRecDoctor('');
-    };
-
-    recorder.stop();
+    } catch (e: any) {
+      setRecError('تعذر معالجة التسجيل: ' + (e?.message || 'خطأ غير معروف'));
+    }
   };
+
+  try {
+    if (recorder.state === 'recording' || recorder.state === 'paused') {
+      recorder.stop();
+    } else {
+      // اذا كان واقف أصلاً، شغّل onstop يدوياً
+      recorder.onstop?.call(recorder, new Event('stop') as any);
+    }
+  } catch (e: any) {
+    setRecError('تعذر إيقاف التسجيل: ' + (e?.message || 'حاول مرة أخرى'));
+  }
+};
 
   const handleUploadAudioFile = async (file: File) => {
     setRecError(null);
