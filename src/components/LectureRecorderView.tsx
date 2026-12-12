@@ -371,17 +371,20 @@ export function LectureRecorderView({
     }
   };
 
- const stopAndProcessRecording = () => {
-  const recorder = mediaRecorderRef.current;
-  if (!recorder) {
-    setRecError('لا يوجد تسجيل نشط للإيقاف');
-    return;
-  }
-  const capturedDuration = Math.max(1, pausedSeconds);
+const stopAndProcessRecording = () => {
   if (timerIntervalRef.current) {
     clearInterval(timerIntervalRef.current);
     timerIntervalRef.current = null;
   }
+  setIsRecording(false);
+  setIsPaused(false);
+
+  const recorder = mediaRecorderRef.current;
+  if (!recorder) {
+    alert('لا يوجد تسجيل نشط - التسجيل ضاع، جرب تسجيل جديد بدون ما تطلع من الشاشة');
+    return;
+  }
+  const capturedDuration = Math.max(1, pausedSeconds);
   if (mediaStreamRef.current) {
     // لا توقف التراكات هون، وقفها جوا onstop
   }
